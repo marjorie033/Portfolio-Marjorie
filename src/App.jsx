@@ -11,6 +11,7 @@ import ProjectView1 from './pages/project-pages/project1.jsx'
 import ProjectView2 from './pages/project-pages/project2-htsyf.jsx'
 import ProjectView3 from './pages/project-pages/project3-anito.jsx'
 import ProjectView4 from './pages/project-pages/project4-whaloo.jsx'
+import ProjectView5 from './pages/project-pages/project5-remgloves.jsx'
 
 import ContactPage from './pages/contact-me.jsx'
 import LoadingScreen from './pages/loading-screen.jsx'
@@ -50,6 +51,7 @@ export default function App() {
         <Route path="/project/how-to-swim-your-fish" element={<ProjectView2 />} />
         <Route path="/project/anito" element={<ProjectView3 />} />
         <Route path="/project/whaloo" element={<ProjectView4 />} />
+        <Route path="/project/remgloves" element={<ProjectView5 />} />
       </Routes>
       <Footer />
       </TransitionProvider>

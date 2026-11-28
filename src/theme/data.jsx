@@ -38,6 +38,14 @@ import whaloo1 from '../assets/projects/whaloo.png';
 import whaloo2 from '../assets/projects/Whaloo2.png';
 import whaloo3 from '../assets/projects/whaloo4.png';
 
+import rg1 from '../assets/projects/d1.jpg';
+import rg2 from '../assets/projects/d2.jpg';
+import rg3 from '../assets/projects/d3.jpg';
+import rg4 from '../assets/projects/d4.jpg';
+import rg5 from '../assets/projects/d5.jpg';
+import rg6 from '../assets/projects/d6.jpg';
+import rg7 from '../assets/projects/d7.jpg';
+import rg8 from '../assets/projects/d9.jpg';
 
 // ── Home | Tools Section ─────────────────────────────────────────────────────────────
 export const tools = [
@@ -200,7 +208,7 @@ export const projectsData = [
     tags: "Mobile Front-End - Thesis Project - Flutter",
     image: remgloves,
     description: "A thesis project bridging hardware and software — a smart glove with embedded sensors paired with a Flutter app for assistive gesture-based control.",
-    // path: "/project/remgloves"
+    path: "/project/remgloves"
   },
 ];
 
@@ -322,5 +330,40 @@ export const projectData4 = {
     whaloo3,
   ],
   github: "https://github.com/settery7/whaloo",
+  // liveUrl: "https://settery.itch.io/know-your-trash",
+};
+
+
+/* ─── 👻 Remgloves Page ─────────────────────────── */
+export const projectData5 = {
+  title: "RemGlove",
+subtitle: "Assistive Gesture-Based Control System",
+tags: ["Flutter", "Dart", "Assistive Technology"],
+description:
+  "A thesis project integrating a sensor-equipped smart glove with a Flutter mobile application for assistive gesture-based control. Developed the mobile front-end to interpret real-time sensor data and translate physical hand gestures into actionable on-screen commands.",
+  meta: [
+    { label: "Date", value: "August 2025" },
+    { label: "Type", value: "Mobile App" },
+    { label: "Role", value: "Frontend Dev" },
+    { label: "Status", value: "Ongoing" },
+  ],
+  technologies: [
+    { name: "Flutter", color: "#15141F" },
+    { name: "Dart", color: "#15141F" },
+    { name: "Figma", color: "#15141F" },
+    { name: "Adobe Illustrator", color: "#15141F" },
+  ],
+  mainImage: rg1,
+  thumbnails: [
+    rg1,
+    rg2,
+    rg3,
+    rg4,
+    rg5,
+    rg6,
+    rg7,
+    rg8,
+  ],
+  github: "https://github.com/marjorie033/RemGloves",
   // liveUrl: "https://settery.itch.io/know-your-trash",
 };
