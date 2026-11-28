@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import '../theme/index.css'
+import '../theme/hero-photo.css'
 import ToolsSection from './tools-section.jsx'
 import ProjectsSection from './projects-section.jsx'
 import ContactSection from './contact-section.jsx'
@@ -7,8 +8,9 @@ import FloatingStar from '../theme/svgs.jsx'
 import { useTransition } from '../theme/page-transition.jsx'
 import SEO from '../widgets/SEO.jsx'
 import { HeroBottomSVG } from "../theme/icons";
-import myPhoto from '../assets/Rei-edited.png';
+import myPhoto from '../assets/my-photo.png';
 import resumePDF from '../assets/MatilosM-Resume.pdf';
+
 
 /* ── Responsive breakpoints ───────────────────────────────────────────────── */
 // mobile  : < 640px
@@ -52,7 +54,6 @@ export default function Home() {
   useEffect(() => { setLoaded(true) }, [])
 
   /* ── derived sizing ── */
-  const photoDiameter = isMobile ? 200 : isTablet ? 260 : 320
   const headingSize   = isMobile ? 'clamp(38px, 10vw, 56px)' : isTablet ? 'clamp(48px, 7vw, 76px)' : 'clamp(44px, 5.5vw, 76px)'
   const nameSize      = isMobile ? 'clamp(56px, 14vw, 80px)' : isTablet ? 'clamp(64px, 10vw, 96px)' : 'clamp(60px, 8.5vw, 118px)'
   const descSize      = isMobile ? 15 : 17
@@ -105,9 +106,10 @@ export default function Home() {
               ? '60px 48px 200px'
               : '60px 64px 200px 64px',
             width: '100%',
+            boxSizing: 'border-box',
             display: 'grid',
             /* Mobile & tablet: single column; desktop: two columns */
-            gridTemplateColumns: isDesktop ? '1fr 1fr' : '1fr',
+            gridTemplateColumns: isDesktop ? 'minmax(0, 1fr) minmax(0, 1fr)' : 'minmax(0, 1fr)',
             gap: isDesktop ? 80 : isTablet ? 48 : 32,
             alignItems: 'center',
           }}
@@ -121,17 +123,13 @@ export default function Home() {
                 justifyContent: 'center',
                 alignItems: 'center',
                 position: 'relative',
-                minHeight: photoDiameter + 60,
+                minWidth: 0,
                 opacity: loaded ? 1 : 0,
                 transform: loaded ? 'none' : 'translateY(20px)',
                 transition: 'all 0.8s 0.2s',
               }}
             >
-              <PhotoBlock
-                diameter={photoDiameter}
-                isMobile={isMobile}
-                isTablet={isTablet}
-              />
+              <PhotoBlock />
             </div>
           )}
 
@@ -298,13 +296,14 @@ export default function Home() {
                 justifyContent: 'center',
                 alignItems: 'center',
                 position: 'relative',
+                minWidth: 0,
                 minHeight: 420,
                 opacity: loaded ? 1 : 0,
                 transform: loaded ? 'none' : 'translateY(30px)',
                 transition: 'all 0.8s 0.4s',
               }}
             >
-              <PhotoBlock diameter={320} isMobile={false} isTablet={false} />
+              <PhotoBlock />
             </div>
           )}
         </div>
@@ -323,102 +322,102 @@ export default function Home() {
   )
 }
 
-/* ── Extracted photo block (shared between mobile/tablet top & desktop right) */
-function PhotoBlock({ diameter, isMobile, isTablet }) {
-  const badges = [
-    { label: 'Game Dev', x: isMobile ? '-4%'  : '-8%', y: isMobile ? '8%'  : '14%', delay: '0s'   },
-    { label: 'UI/UX',   x: isMobile ? '72%'  : '80%', y: isMobile ? '4%'  : '10%', delay: '0.3s' },
-    { label: 'Web Dev', x: isMobile ? '68%'  : '76%', y: isMobile ? '72%' : '72%', delay: '0.6s' },
-    { label: 'Front End Dev',   x: isMobile ? '68%'  : '-8%', y: isMobile ? '72%'  : '72%', delay: '0.3s' },
+/* ── Layered bench portrait ─────────────────────────────────────────── */
+const heroBadges = [
+  { label: 'Game Dev', position: 'game', color: '#FFFFFF', delay: '-0.4s' },
+  { label: 'UI/UX', position: 'ui', color: '#9089FC', delay: '-1.1s' },
+  { label: 'Web Dev', position: 'web', color: '#FFFFFF', delay: '-2s' },
+  { label: 'Front End Dev', position: 'front', color: '#FFD341', delay: '-0.8s' },
+]
 
-  ]
+function PhotoBlock() {
+  // Use CSS custom properties rather than setting React state on every move.
+  // Touch and reduced-motion users retain the static composition.
+  const resetMotion = (event) => {
+    const style = event.currentTarget.style
+    for (const key of ['--portrait-x', '--portrait-y', '--badge-x', '--badge-y', '--tilt-x', '--tilt-y']) {
+      style.removeProperty(key)
+    }
+  }
+
+  const handlePointerMove = (event) => {
+    if (event.pointerType !== 'mouse' ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      resetMotion(event)
+      return
+    }
+
+    const rect = event.currentTarget.getBoundingClientRect()
+    if (!rect.width || !rect.height) return
+
+    const x = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width - 0.5) * 2))
+    const y = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height - 0.5) * 2))
+    const style = event.currentTarget.style
+
+    style.setProperty('--portrait-x', `${x * 7}px`)
+    style.setProperty('--portrait-y', `${y * 5}px`)
+    style.setProperty('--tilt-x', `${-y * 3}deg`)
+    style.setProperty('--tilt-y', `${x * 3}deg`)
+    style.setProperty('--badge-x', `${x * 10}px`)
+    style.setProperty('--badge-y', `${y * 8}px`)
+  }
 
   return (
-    <>
-      {/* Glow */}
-      <div
-        style={{
-          position: 'absolute',
-          width: diameter + 40,
-          height: diameter + 40,
-          borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(255,211,65,0.16) 0%, transparent 70%)',
-        }}
-      />
+    <div
+      className="hero-portrait"
+      onPointerMove={handlePointerMove}
+      onPointerLeave={resetMotion}
+      onPointerCancel={resetMotion}
+    >
+      {/* Background layers */}
+      <div className="hero-portrait-blob" aria-hidden="true" />
+      <div className="hero-portrait-orbit" aria-hidden="true" />
+      <div className="hero-portrait-shadow" aria-hidden="true" />
 
-      {/* Portrait */}
-      <div
-        style={{
-          width: diameter,
-          height: diameter,
-          borderRadius: '50%',
-          border: `${isMobile ? 3 : 4}px solid #FFD341`,
-          position: 'relative',
-          zIndex: 2,
-          boxShadow: '0 24px 64px rgba(0,0,0,0.13)',
-          animation: 'float 3s ease-in-out infinite',
-          overflow: 'hidden',
-          background: '#1A1929',
-        }}
-      >
+      {/* Full cutout: retain the person and the entire bench. */}
+      <div className="hero-portrait-motion">
         <img
+          className="hero-portrait-image"
           src={myPhoto}
-          alt="Marjorie"
-          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-        />
-        <div
-          style={{
-            position: 'absolute',
-            top: 0, left: 0,
-            width: '100%', height: '100%',
-            zIndex: 10,
-            cursor: 'var(--default-cursor), auto',
-          }}
+          alt="Marjorie sitting on a wooden bench"
+          width={1536}
+          height={1024}
+          fetchPriority="high"
+          draggable={false}
         />
       </div>
 
-      {/* Ellipse shadow */}
-      <div
-        style={{
-          position: 'absolute',
-          bottom: isMobile ? '2%' : '6%',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          width: diameter * 0.68,
-          height: 24,
-          background: 'rgba(0,0,0,0.09)',
-          borderRadius: '50%',
-          filter: 'blur(10px)',
-          zIndex: 1,
-        }}
-      />
+      {/* Decorative sparkles */}
+      {['left', 'right'].map((side) => (
+        <svg
+          key={side}
+          className={`hero-portrait-sparkle hero-portrait-sparkle--${side}`}
+          viewBox="0 0 48 48"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path d="M24 0 Q27 21 48 24 Q27 27 24 48 Q21 27 0 24 Q21 21 24 0Z" />
+        </svg>
+      ))}
 
-      {/* Floating role badges */}
-      {badges.map(b => (
+      {/* Skill stickers with independent animation delays */}
+      {heroBadges.map((badge) => (
         <div
-          key={b.label}
-          className="font-halfre"
+          key={badge.position}
+          className={`hero-portrait-sticker hero-portrait-sticker--${badge.position}`}
           style={{
-            position: 'absolute',
-            left: b.x,
-            top: b.y,
-            background: 'rgba(255,255,255,0.75)',
-            backdropFilter: 'blur(10px)',
-            border: '1.5px solid rgba(21,20,31,0.12)',
-            borderRadius: 999,
-            padding: isMobile ? '5px 12px' : '7px 16px',
-            fontSize: isMobile ? 11 : 13,
-            fontWeight: 700,
-            color: '#15141F',
-            animation: `float 3s ${b.delay} ease-in-out infinite`,
-            zIndex: 3,
-            boxShadow: '0 2px 12px rgba(0,0,0,0.08)',
-            whiteSpace: 'nowrap',
+            '--sticker-color': badge.color,
+            '--sticker-delay': badge.delay,
           }}
         >
-          {b.label}
+          <span className="hero-portrait-sticker-inner font-halfre">
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M10 0 Q12 8 20 10 Q12 12 10 20 Q8 12 0 10 Q8 8 10 0Z" />
+            </svg>
+            {badge.label}
+          </span>
         </div>
       ))}
-    </>
+    </div>
   )
 }

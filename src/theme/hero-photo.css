@@ -1,0 +1,158 @@
+/* Home hero portrait only — does not affect the other sections. */
+#about .hero-portrait {
+  --portrait-x: 0px;
+  --portrait-y: 0px;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --badge-x: 0px;
+  --badge-y: 0px;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 500px;
+  aspect-ratio: 1.15;
+  min-width: 0;
+  perspective: 1000px;
+  box-sizing: border-box;
+}
+
+#about .hero-portrait-blob {
+  position: absolute;
+  inset: 8% 14% 12%;
+  background: #FFD341;
+  border-radius: 48% 52% 46% 54% / 48% 43% 57% 52%;
+  transform: translate(calc(var(--portrait-x) * -0.45), calc(var(--portrait-y) * -0.45)) rotate(-8deg);
+  transition: transform 260ms ease-out;
+  z-index: 0;
+  pointer-events: none;
+}
+
+#about .hero-portrait-orbit {
+  position: absolute;
+  inset: 13% 8% 18%;
+  border: 2px dashed #9089FC;
+  border-radius: 50%;
+  transform: translate(calc(var(--portrait-x) * -0.8), calc(var(--portrait-y) * -0.8)) rotate(-24deg);
+  transition: transform 260ms ease-out;
+  z-index: 1;
+  pointer-events: none;
+}
+
+#about .hero-portrait-shadow {
+  position: absolute;
+  bottom: 8%;
+  left: 18%;
+  width: 64%;
+  height: 5%;
+  background: rgba(21, 20, 31, 0.16);
+  border-radius: 50%;
+  filter: blur(9px);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Separate wrappers keep the hover transforms and float animation independent. */
+#about .hero-portrait-motion {
+  position: absolute;
+  inset: 8% 0 9%;
+  z-index: 2;
+  transform: translate3d(var(--portrait-x), var(--portrait-y), 0)
+    rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transform-origin: center 70%;
+  transition: transform 260ms ease-out;
+  pointer-events: none;
+}
+
+#about .hero-portrait-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 8px 12px rgba(21, 20, 31, 0.16));
+  animation: heroBenchFloat 4.8s ease-in-out infinite;
+  user-select: none;
+}
+
+#about .hero-portrait-sticker {
+  position: absolute;
+  z-index: 4;
+  transform: translate3d(var(--badge-x), var(--badge-y), 0);
+  transition: transform 300ms ease-out;
+}
+
+#about .hero-portrait-sticker-inner {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px;
+  border: 1.5px solid #15141F;
+  border-radius: 8px;
+  background: var(--sticker-color, #FFFFFF);
+  color: #15141F;
+  box-shadow: 3px 3px 0 #15141F;
+  font-size: clamp(10px, 1.15vw, 13px);
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+  animation: heroStickerFloat 4.5s var(--sticker-delay, 0s) ease-in-out infinite;
+}
+
+#about .hero-portrait-sticker-inner svg {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 auto;
+}
+
+#about .hero-portrait-sticker--game { top: 12%; left: 1%; --sticker-angle: -8deg; }
+#about .hero-portrait-sticker--ui { top: 5%; right: 3%; --sticker-angle: 8deg; }
+#about .hero-portrait-sticker--web { bottom: 12%; right: 1%; --sticker-angle: -6deg; }
+#about .hero-portrait-sticker--front { bottom: 3%; left: 1%; --sticker-angle: 5deg; }
+
+#about .hero-portrait-sparkle {
+  position: absolute;
+  width: 9%;
+  height: auto;
+  z-index: 3;
+  pointer-events: none;
+  animation: heroSparkle 5s ease-in-out infinite;
+}
+
+#about .hero-portrait-sparkle--left { top: 34%; left: 2%; color: #9089FC; }
+#about .hero-portrait-sparkle--right { top: 34%; right: 2%; color: #15141F; animation-delay: -2s; }
+
+@keyframes heroBenchFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes heroStickerFloat {
+  0%, 100% { transform: translateY(0) rotate(var(--sticker-angle, 0deg)); }
+  50% { transform: translateY(-5px) rotate(var(--sticker-angle, 0deg)); }
+}
+
+@keyframes heroSparkle {
+  0%, 100% { transform: rotate(-8deg) scale(1); }
+  50% { transform: rotate(12deg) scale(1.12); }
+}
+
+@media (max-width: 639px) {
+  #about .hero-portrait { max-width: 360px; aspect-ratio: 1.08; }
+  #about .hero-portrait-sticker-inner { padding: 5px 8px; font-size: 10px; box-shadow: 2px 2px 0 #15141F; }
+  #about .hero-portrait-sticker-inner svg { width: 11px; height: 11px; }
+  #about .hero-portrait-sticker--game { top: 10%; left: 0; }
+  #about .hero-portrait-sticker--ui { top: 4%; right: 0; }
+  #about .hero-portrait-sticker--web { bottom: 13%; right: 0; }
+  #about .hero-portrait-sticker--front { bottom: 2%; left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #about .hero-portrait-image,
+  #about .hero-portrait-sticker-inner,
+  #about .hero-portrait-sparkle { animation: none; }
+  #about .hero-portrait-motion,
+  #about .hero-portrait-sticker,
+  #about .hero-portrait-blob,
+  #about .hero-portrait-orbit { transition: none; }
+  #about .hero-portrait-sticker-inner { transform: rotate(var(--sticker-angle, 0deg)); }
+}

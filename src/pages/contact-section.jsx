@@ -14,16 +14,9 @@ export default function ContactSection() {
         <>
         {/* ── CONTACT ──────────────────────────────────────────────── */}
         <section
-        id="contact"
-        style={{
-          position: 'relative',
-          overflow: 'hidden',
-          minHeight: 'clamp(420px, 56vw, 720px)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
+  id="contact"
+  className="home-contact-section"
+>
         {/* ── SVG background layers — desktop vs mobile ── */}
         <span className="contact-svg-desktop">
           <CatBottomTailSVG />
@@ -33,14 +26,7 @@ export default function ContactSection() {
         </span>
 
         {/* ── Content centered on top of the white blob ── */}
-        <div style={{
-          position: 'relative',
-          zIndex: 2,
-          textAlign: 'center',
-          padding: '190px 24px 134px',
-          maxWidth: 640,
-          width: '100%',
-        }}>
+        <div className="home-contact-content">
 
          {/* Decorative stars */}
         <FloatingStar color="#FFD341" size={128} delay={0}   style={{ position: 'absolute', top: 130,  left:  '10%' }} />

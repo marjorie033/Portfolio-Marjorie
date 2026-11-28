@@ -147,25 +147,414 @@ p, span, h1, h2, h3, h4, h5, h6, textarea {
   transform: translateY(0) scale(1);
 }
 
+/* ═══ 👻 Home | Hero Section CSS ═══ */
+
+#about .hero-portrait {
+  --portrait-x: 0px;
+  --portrait-y: 0px;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --badge-x: 0px;
+  --badge-y: 0px;
+
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 500px;
+  aspect-ratio: 1.15;
+  min-width: 0;
+  perspective: 1000px;
+  box-sizing: border-box;
+}
+
+/* ── Yellow background shape ── */
+
+#about .hero-portrait-blob {
+  position: absolute;
+  inset: 8% 14% 12%;
+  background: #FFD341;
+  border-radius: 48% 52% 46% 54% / 48% 43% 57% 52%;
+
+  transform:
+    translate(
+      calc(var(--portrait-x) * -0.45),
+      calc(var(--portrait-y) * -0.45)
+    )
+    rotate(-8deg);
+
+  transition: transform 260ms ease-out;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ── Decorative lavender outline ── */
+
+#about .hero-portrait-orbit {
+  position: absolute;
+  inset: 13% 8% 18%;
+  border: 2px dashed #9089FC;
+  border-radius: 50%;
+
+  transform:
+    translate(
+      calc(var(--portrait-x) * -0.8),
+      calc(var(--portrait-y) * -0.8)
+    )
+    rotate(-24deg);
+
+  transition: transform 260ms ease-out;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ── Shadow underneath the bench ── */
+
+#about .hero-portrait-shadow {
+  position: absolute;
+  bottom: 8%;
+  left: 18%;
+  width: 64%;
+  height: 5%;
+  background: rgba(21, 20, 31, 0.16);
+  border-radius: 50%;
+  filter: blur(9px);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ── Portrait parallax movement ── */
+
+#about .hero-portrait-motion {
+  position: absolute;
+  inset: 8% 0 9%;
+  z-index: 2;
+
+  transform:
+    translate3d(
+      var(--portrait-x),
+      var(--portrait-y),
+      0
+    )
+    rotateX(var(--tilt-x))
+    rotateY(var(--tilt-y));
+
+  transform-origin: center 70%;
+  transition: transform 260ms ease-out;
+  pointer-events: none;
+}
+
+/* ── Personal photo ── */
+
+#about .hero-portrait-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+
+  filter: drop-shadow(
+    0 8px 12px rgba(21, 20, 31, 0.16)
+  );
+
+  animation: heroBenchFloat 4.8s ease-in-out infinite;
+  user-select: none;
+}
+
+/* ── Floating role stickers ── */
+
+#about .hero-portrait-sticker {
+  position: absolute;
+  z-index: 4;
+
+  transform: translate3d(
+    var(--badge-x),
+    var(--badge-y),
+    0
+  );
+
+  transition: transform 300ms ease-out;
+}
+
+#about .hero-portrait-sticker-inner {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+
+  padding: 7px 12px;
+  border: 1.5px solid #15141F;
+  border-radius: 8px;
+
+  background: var(--sticker-color, #FFFFFF);
+  color: #15141F;
+  box-shadow: 3px 3px 0 #15141F;
+
+  font-size: clamp(10px, 1.15vw, 13px);
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+
+  animation: heroStickerFloat
+    4.5s
+    var(--sticker-delay, 0s)
+    ease-in-out infinite;
+}
+
+#about .hero-portrait-sticker-inner svg {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 auto;
+}
+
+/* ── Sticker positions ── */
+
+#about .hero-portrait-sticker--game {
+  top: 12%;
+  left: 1%;
+  --sticker-angle: -8deg;
+}
+
+#about .hero-portrait-sticker--ui {
+  top: 5%;
+  right: 3%;
+  --sticker-angle: 8deg;
+}
+
+#about .hero-portrait-sticker--web {
+  bottom: 12%;
+  right: 1%;
+  --sticker-angle: -6deg;
+}
+
+#about .hero-portrait-sticker--front {
+  bottom: 3%;
+  left: 1%;
+  --sticker-angle: 5deg;
+}
+
+/* ── Decorative sparkles ── */
+
+#about .hero-portrait-sparkle {
+  position: absolute;
+  width: 9%;
+  height: auto;
+  z-index: 3;
+  pointer-events: none;
+  animation: heroSparkle 5s ease-in-out infinite;
+}
+
+#about .hero-portrait-sparkle--left {
+  top: 34%;
+  left: 2%;
+  color: #9089FC;
+}
+
+#about .hero-portrait-sparkle--right {
+  top: 34%;
+  right: 2%;
+  color: #15141F;
+  animation-delay: -2s;
+}
+
+/* ═══ HERO ANIMATIONS ═══ */
+
+@keyframes heroBenchFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes heroStickerFloat {
+  0%, 100% {
+    transform:
+      translateY(0)
+      rotate(var(--sticker-angle, 0deg));
+  }
+
+  50% {
+    transform:
+      translateY(-5px)
+      rotate(var(--sticker-angle, 0deg));
+  }
+}
+
+@keyframes heroSparkle {
+  0%, 100% {
+    transform: rotate(-8deg) scale(1);
+  }
+
+  50% {
+    transform: rotate(12deg) scale(1.12);
+  }
+}
+
+/* ═══ MOBILE RESPONSIVE ═══ */
+
+@media (max-width: 639px) {
+
+  #about .hero-portrait {
+    max-width: 360px;
+    aspect-ratio: 1.08;
+  }
+
+  #about .hero-portrait-sticker-inner {
+    padding: 5px 8px;
+    font-size: 10px;
+    box-shadow: 2px 2px 0 #15141F;
+  }
+
+  #about .hero-portrait-sticker-inner svg {
+    width: 11px;
+    height: 11px;
+  }
+
+  #about .hero-portrait-sticker--game {
+    top: 10%;
+    left: 0;
+  }
+
+  #about .hero-portrait-sticker--ui {
+    top: 4%;
+    right: 0;
+  }
+
+  #about .hero-portrait-sticker--web {
+    bottom: 13%;
+    right: 0;
+  }
+
+  #about .hero-portrait-sticker--front {
+    bottom: 2%;
+    left: 0;
+  }
+}
+
+/* ═══ REDUCED MOTION ACCESSIBILITY ═══ */
+
+@media (prefers-reduced-motion: reduce) {
+
+  #about .hero-portrait-image,
+  #about .hero-portrait-sticker-inner,
+  #about .hero-portrait-sparkle {
+    animation: none;
+  }
+
+  #about .hero-portrait-motion,
+  #about .hero-portrait-sticker,
+  #about .hero-portrait-blob,
+  #about .hero-portrait-orbit {
+    transition: none;
+  }
+
+  #about .hero-portrait-sticker-inner {
+    transform: rotate(var(--sticker-angle, 0deg));
+  }
+}
+
 /* ═══ 👻 Home | Contact Section CSS ═══ */
 
- .contact-svg-desktop,
-        .contact-svg-mobile {
-          position: absolute;
-          inset: 0;
-          width: 100%;
-          height: 100%;
-        }
+.home-contact-section {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-height: clamp(420px, 56vw, 720px);
 
-        /* Desktop: show original, hide mobile */
-        .contact-svg-mobile  { display: none; }
-        .contact-svg-desktop { display: block; }
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
-        /* Mobile (≤ 768px): show mobile SVG, hide desktop */
-        @media (max-width: 768px) {
-          .contact-svg-desktop { display: none; }
-          .contact-svg-mobile  { display: block; }
-        }
+  box-sizing: border-box;
+  isolation: isolate;
+}
+
+/* ── SVG background layers ── */
+
+.home-contact-section .contact-svg-desktop,
+.home-contact-section .contact-svg-mobile {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ── Contact content ── */
+
+.home-contact-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+
+  width: 100%;
+  max-width: 640px;
+  min-width: 0;
+
+  padding: 190px 24px 134px;
+  box-sizing: border-box;
+}
+
+/* ── Desktop SVG ── */
+
+.contact-svg-desktop {
+  display: block;
+}
+
+.contact-svg-mobile {
+  display: none;
+}
+
+/* ═══ TABLET & MOBILE ═══ */
+
+@media (max-width: 768px) {
+
+  .contact-svg-desktop {
+    display: none;
+  }
+
+  .contact-svg-mobile {
+    display: block;
+  }
+
+  .home-contact-section {
+    min-height: 700px;
+  }
+
+  .home-contact-content {
+    padding:
+      clamp(220px, 60vw, 280px)
+      28px
+      160px;
+  }
+
+  .home-contact-section .contact-svg-mobile > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .home-contact-content h2 {
+    font-size: clamp(28px, 7.5vw, 40px) !important;
+  }
+
+}
+
+/* ═══ SMALL MOBILE PHONES ═══ */
+
+@media (max-width: 380px) {
+
+  .home-contact-content {
+    padding: 220px 20px 150px;
+  }
+
+  .home-contact-section {
+    min-height: 680px;
+  }
+
+}
 
 
 /* ═══ 👻 Home | Tools Section CSS ═══ */
@@ -238,85 +627,258 @@ p, span, h1, h2, h3, h4, h5, h6, textarea {
         }
 
 
+/* ═══ 👻 Contact Section 2 CSS ═══ */
+
+.contact-section-2 {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* ── Tablet ── */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .contact-section-2 {
+    padding-bottom: 48px;
+  }
+}
+
+/* ── Mobile ── */
+@media (max-width: 639px) {
+  .contact-section-2 {
+    padding-top: 32px;
+    padding-bottom: 80px;
+  }
+}
+
 
 /* ═══ 👻 Projects Page CSS ═══ */
+
 /* ── Global smooth scroll ── */
 
-        html { scroll-behavior: smooth; }
-        /* ── Card reveal handled inline via JS state ── */
-        /* ── Bounce for scroll hint ── */
-        @keyframes bounce {
-          0%, 100% { transform: translateX(-50%) translateY(0); }
-          50%       { transform: translateX(-50%) translateY(8px); }
+html {
+  scroll-behavior: smooth;
+}
+
+.projects-page {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* ── Bounce for scroll hint ── */
+
+@keyframes bounce {
+  0%, 100% {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  50% {
+    transform: translateX(-50%) translateY(8px);
+  }
+}
+
+/* ── Sticky navigation ── */
+
+.projects-nav {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  background: rgba(255, 255, 255, 0.93);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  z-index: 50;
+  box-sizing: border-box;
+}
+
+/* ── Responsive navigation scroll ── */
+
+.nav-scroll {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  box-sizing: border-box;
+}
+
+.nav-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Center filters when there is enough space */
+.nav-scroll > :first-child {
+  margin-inline-start: auto;
+}
+
+.nav-scroll > :last-child {
+  margin-inline-end: auto;
+}
+
+.nav-scroll > button {
+  flex-shrink: 0;
+}
+
+/* ── Cards grid ── */
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+
+  width: 100%;
+  max-width: 1120px;
+  min-width: 0;
+
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.project-list-card {
+  width: 100%;
+  max-width: 520px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Prevent decorative card SVG from overflowing */
+
+.project-list-card > svg {
+  max-width: 100%;
+}
+
+/* ── Card description ── */
+
+.project-card-description {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  max-width: 75%;
+}
+
+/* ── Hero cat size ── */
+
+.hero-cat-wrap {
+  width: 160px;
+  max-width: 100%;
+}
+
+/* ── Hero title size ── */
+
+.hero-title {
+  font-size: clamp(1.75rem, 6vw, 3rem);
+  max-width: 100%;
+}
+
+.hero-subtitle {
+  font-size: clamp(0.875rem, 2.5vw, 1.25rem);
+}
+
+/* ── Hero section ── */
+
+.projects-page .hero-section {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+
+  padding-top: 5rem;
+  padding-bottom: 0;
+  min-height: 80vh;
+}
+
+/* ── Space between projects and contact ── */
+
+.projects-contact-spacing {
+  width: 100%;
+  min-width: 0;
+  margin-top: clamp(80px, 10vw, 140px);
+  box-sizing: border-box;
+}
+
+/* ── Responsive breakpoints ── */
+
+@media (min-width: 480px) {
+  .hero-cat-wrap {
+    width: 200px;
+  }
+}
+
+@media (min-width: 640px) {
+  .projects-page .hero-section {
+    min-height: 85vh;
+    padding-top: 6rem;
+  }
+}
+
+@media (min-width: 700px) {
+  .cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3rem 2.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .hero-cat-wrap {
+    width: 260px;
+  }
+}
+
+/* ═══ MOBILE ═══ */
+
+@media (max-width: 639px) {
+
+  .projects-page .hero-section {
+    min-height: 75vh;
+    min-height: 75svh;
+  }
+
+  .cards-grid {
+    gap: 32px;
+  }
+
+  .nav-scroll {
+    gap: 16px;
+    padding-inline: 8px;
+  }
+
+  .nav-scroll > button {
+    min-height: 44px;
+  }
+
+  .project-card-description {
+    max-width: none;
+  }
+
+  .projects-contact-spacing {
+    margin-top: 80px;
+  }
+}
+
+@media (max-width: 480px) {
+  .deco-snowflake {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+
+  .nav-scroll {
+    gap: 12px;
+  }
+
+  .cards-grid {
+    gap: 28px;
+  }
+
         }
 
-        /* ── Sticky nav ── */
-        .projects-nav {
-          position: sticky;
-          top: 0;
-          background: rgba(255,255,255,0.93);
-          backdrop-filter: blur(10px);
-          -webkit-backdrop-filter: blur(10px);
-          z-index: 50;
-        }
-
-        /* ── Nav scroll on very small screens ── */
-        .nav-scroll {
-          overflow-x: auto;
-          -webkit-overflow-scrolling: touch;
-          scrollbar-width: none;
-        }
-        .nav-scroll::-webkit-scrollbar { display: none; }
-
-        /* ── Snowflake decorations hidden on tiny screens ── */
-        @media (max-width: 480px) {
-          .deco-snowflake { display: none; }
-        }
-
-        /* ── Cards grid ── */
-        .cards-grid {
-          display: grid;
-          grid-template-columns: 1fr;
-          gap: 2.5rem;
-          width: 100%;
-          max-width: 1120px;
-          margin: 0 auto;
-        }
-        @media (min-width: 700px) {
-          .cards-grid {
-            grid-template-columns: repeat(2, 1fr);
-            gap: 3rem 2.5rem;
-          }
-        }
-
-        /* ── Hero cat size ── */
-        .hero-cat-wrap {
-          width: 160px;
-        }
-        @media (min-width: 480px) {
-          .hero-cat-wrap { width: 200px; }
-        }
-        @media (min-width: 768px) {
-          .hero-cat-wrap { width: 260px; }
-        }
-
-        /* ── Hero title size ── */
-        .hero-title {
-          font-size: clamp(1.75rem, 6vw, 3rem);
-        }
-        .hero-subtitle {
-          font-size: clamp(0.875rem, 2.5vw, 1.25rem);
-        }
-
-        /* ── Section padding ── */
-        .hero-section {
-          padding-top: 5rem;
-          padding-bottom: 0;
-          min-height: 80vh;
-        }
-        @media (min-width: 640px) {
-          .hero-section { min-height: 85vh; padding-top: 6rem; }
-        }
 
 
 
@@ -871,7 +1433,7 @@ p, span, h1, h2, h3, h4, h5, h6, textarea {
         #project-view-1 .pv-card-inner {
           display: flex;
           flex-direction: column;
-          align-items: center;
+          align-items: stretch;
         }
 
         #project-view-1 .pv-main-img-wrapper {

@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
+import { createPortal } from "react-dom";
 import '../theme/index.css';
 import SEO from '../widgets/SEO.jsx'
 import { GitHubIcon, LinkedInIcon, FacebookIcon, AsteriskDeco, FlowerDeco } from "../theme/icons.jsx";
@@ -33,7 +34,13 @@ export default function PortfolioCard() {
   const [activeExpIdx, setActiveExpIdx] = useState(null);
   const [activeEduIdx, setActiveEduIdx] = useState(null);
   const [selectedCert, setSelectedCert] = useState(null);
+  const certificateTriggerRef = useRef(null);
+  const openCertificate = (path) => {
+    certificateTriggerRef.current = document.activeElement;
+    setSelectedCert(path);
+  };
   const scrollRef = useRef(null);
+  const mobileAboutScrollRef = useRef(null);
 
   // ── Mobile parallax state ──────────────────────────────────────────────────
   const [currentIdx,    setCurrentIdx]    = useState(0); // starts at "card"
@@ -42,6 +49,7 @@ export default function PortfolioCard() {
 
   const wheelAccum  = useRef(0);
   const touchStartY = useRef(null);
+  const touchStartScroll = useRef(null);
   const animRef     = useRef(null);
   const isAnimating = useRef(false);
   const mobileWrapRef = useRef(null);
@@ -62,14 +70,18 @@ export default function PortfolioCard() {
 
   // ── Desktop scroll ─────────────────────────────────────────────────────────
 const handleDesktopScroll = (e) => {
-  const scrollTop = e.currentTarget.scrollTop;
-  const height    = e.currentTarget.clientHeight;
+  const container = e.currentTarget;
+  const height = container.clientHeight;
+  const containerTop = container.getBoundingClientRect().top;
+  const marker = containerTop + height * 0.4;
+  const experienceTop = container.querySelector('#experiences')?.getBoundingClientRect().top ?? Infinity;
+  const educationTop = container.querySelector('#education')?.getBoundingClientRect().top ?? Infinity;
 
-  if (scrollTop < height * 0.6) {
+  if (marker < experienceTop) {
     setSection("about");
     setActiveExpIdx(null);
     setActiveEduIdx(null);
-  } else if (scrollTop < height * 1.5) {
+  } else if (marker < educationTop) {
     if (section !== "experiences") {
       setSection("experiences");
       setActiveEduIdx(null);
@@ -118,28 +130,62 @@ const handleDesktopScroll = (e) => {
 
   // ── Mobile: wheel ─────────────────────────────────────────────────────────
   const handleWheel = useCallback((e) => {
-    if (!isMobile) return;
+    if (!isMobile || selectedCert) return;
+    if (isAnimating.current) {
+      e.preventDefault();
+      return;
+    }
+    const panel = mobileWrapRef.current?.querySelector(`[data-portfolio-panel="${currentIdx}"]`);
+    if (panel) {
+      const maxScroll = Math.max(0, panel.scrollHeight - panel.clientHeight);
+      if ((e.deltaY > 0 && panel.scrollTop < maxScroll - 2) ||
+          (e.deltaY < 0 && panel.scrollTop > 2)) {
+        wheelAccum.current = 0;
+        return; // Allow native scrolling within overflowing content.
+      }
+    }
     e.preventDefault();
-    if (isAnimating.current) return;
     wheelAccum.current += e.deltaY;
     if      (wheelAccum.current >  60) animateSlide(currentIdx + 1);
     else if (wheelAccum.current < -60) animateSlide(currentIdx - 1);
-  }, [isMobile, currentIdx, animateSlide]);
+  }, [isMobile, currentIdx, animateSlide, selectedCert]);
 
 
   // ── Mobile: touch ─────────────────────────────────────────────────────────
-  const handleTouchStart = useCallback((e) => {
-    touchStartY.current = e.touches[0].clientY;
+  const resetTouch = useCallback(() => {
+    touchStartY.current = null;
+    touchStartScroll.current = null;
   }, []);
 
+  const handleTouchStart = useCallback((e) => {
+    // Let taps on interactive elements reach their normal click handlers.
+    resetTouch();
+    if (selectedCert || isAnimating.current || e.touches.length !== 1) return;
+    if (e.target.closest?.('button, a, input, select, textarea, [role="button"], [data-no-swipe]')) return;
+    touchStartY.current = e.touches[0].clientY;
+    const panel = mobileWrapRef.current?.querySelector(`[data-portfolio-panel="${currentIdx}"]`);
+    touchStartScroll.current = panel ? {
+      top: panel.scrollTop,
+      max: Math.max(0, panel.scrollHeight - panel.clientHeight),
+    } : null;
+  }, [currentIdx, selectedCert, resetTouch]);
+
   const handleTouchEnd = useCallback((e) => {
-    if (!isMobile || touchStartY.current === null) return;
+    if (!isMobile || selectedCert || touchStartY.current === null) {
+      resetTouch();
+      return;
+    }
     const delta = touchStartY.current - e.changedTouches[0].clientY;
     touchStartY.current = null;
+    const startScroll = touchStartScroll.current;
+    touchStartScroll.current = null;
     if (Math.abs(delta) < 40) return;
+    // Keep the existing swipe animation, but only switch at a content edge.
+    if (startScroll && ((delta > 0 && startScroll.top < startScroll.max - 2) ||
+                       (delta < 0 && startScroll.top > 2))) return;
     if (delta > 0) animateSlide(currentIdx + 1);
     else           animateSlide(currentIdx - 1);
-  }, [isMobile, currentIdx, animateSlide]);
+  }, [isMobile, currentIdx, animateSlide, selectedCert, resetTouch]);
 
   
   // Non-passive wheel listener
@@ -152,6 +198,19 @@ const handleDesktopScroll = (e) => {
 
   useEffect(() => () => cancelAnimationFrame(animRef.current), []);
 
+  useEffect(() => {
+    if (!selectedCert) {
+      certificateTriggerRef.current?.focus?.({ preventScroll: true });
+      certificateTriggerRef.current = null;
+      return;
+    }
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setSelectedCert(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedCert]);
+
   // ── Slide geometry ─────────────────────────────────────────────────────────
   const isForward    = nextIdx !== null && nextIdx > currentIdx;
   const slideInFrom  = isForward ? 100 : -100;
@@ -160,7 +219,7 @@ const handleDesktopScroll = (e) => {
   // ── Panel content by section key ──────────────────────────────────────────
   const panelContent = (key) => {
     if (key === "card")        return <MobileProfileCard {...{ leftImg, leftName, leftSubtitle, leftTag1, leftTag2, leftHashtags, leftExpDesc }} />;
-    if (key === "about")       return <AboutPanel visible={true} isMobile={true} setSelectedCert={setSelectedCert} />;
+    if (key === "about")       return <AboutPanel visible={true} isMobile={true} setSelectedCert={openCertificate} scrollContainer={mobileAboutScrollRef} />;
     if (key === "experiences") return <ExperiencesPanel visible={true} isMobile={true} activeIdx={activeExpIdx} onSelect={(i) => { setActiveExpIdx(i); setActiveEduIdx(null); }} />;
     return                            <EducationPanel  visible={true} isMobile={true} activeIdx={activeEduIdx}  onSelect={(i) => { setActiveEduIdx(i); setActiveExpIdx(null); }} />;
   };
@@ -171,12 +230,19 @@ const handleDesktopScroll = (e) => {
       
       <div
         key={key}
+        ref={key === "about" ? mobileAboutScrollRef : undefined}
+        data-portfolio-panel={idx}
+        className="portfolio-mobile-panel"
         style={{
           position: "absolute",
           inset: 0,
           background: SECTION_BG[key],
           overflowY: "auto",
+          overflowX: "hidden",
+          overscrollBehaviorY: "contain",
           borderRadius: 0,
+          padding: key === "card" || key === "about" ? 0 : "24px clamp(18px, 5vw, 28px) max(36px, env(safe-area-inset-bottom))",
+          touchAction: "pan-y pinch-zoom",
           ...extraStyle,
         }}
       > 
@@ -190,8 +256,20 @@ const handleDesktopScroll = (e) => {
     <>
       <SEO title="About" />
       <style>{`
-        * { box-sizing: border-box; }
+        .portfolio-page, .portfolio-page * { box-sizing: border-box; }
         body { margin: 0; }
+        .portfolio-page { height: 100vh; height: 100dvh; }
+        .portfolio-profile-content { scrollbar-width: thin; scrollbar-color: #c4bda8 transparent; }
+        .portfolio-profile-content > * { flex-shrink: 0; max-width: 100%; }
+        .portfolio-profile-content p { overflow-wrap: anywhere; }
+        .portfolio-mobile-panel button,
+        .portfolio-mobile-panel [role="button"],
+        .portfolio-mobile-panel a { touch-action: manipulation; }
+        .portfolio-mobile-panel[data-portfolio-panel="1"] button,
+        .portfolio-mobile-panel[data-portfolio-panel="1"] [role="button"] { min-height: 44px; }
+        .portfolio-mobile-panel img { max-width: 100%; }
+        .portfolio-mobile-panel { scrollbar-width: thin; scrollbar-color: #c4bda8 transparent; }
+        .portfolio-cert-overlay { box-sizing: border-box; }
 
         .right-scroll { scroll-behavior: smooth; }
         .right-scroll::-webkit-scrollbar { width: 4px; }
@@ -201,13 +279,12 @@ const handleDesktopScroll = (e) => {
         @keyframes slideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
       `}</style>
 
-      <div style={{
+      <div className="portfolio-page" style={{
         background: "#ffffff",
-        height: "100vh",
         display: "flex",
         alignItems: isMobile ? "stretch" : "center",
         justifyContent: "center",
-        padding: isMobile ? "0" : "88px 24px 16px",
+        padding: isMobile ? "var(--portfolio-mobile-nav-offset, 76px) 0 0" : "88px clamp(20px, 3vw, 40px) 20px",
         fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
         overflow: "hidden",
       }}>
@@ -216,47 +293,45 @@ const handleDesktopScroll = (e) => {
           style={{
             display: "flex",
             flexDirection: isMobile ? "column" : "row",
-            gap: isMobile ? 0 : 20,
+            gap: isMobile ? 0 : "clamp(16px, 2vw, 24px)",
             alignItems: "stretch",
             maxWidth: isMobile ? "100%" : 1200,
             width: "100%",
-            height: isMobile ? "100%" : "calc(100vh - 104px)",
+            height: "100%",
+            minHeight: 0,
+            minWidth: 0,
           }}
         >
 
           {/* ══════════ LEFT PANEL — desktop only ══════════ */}
           {!isMobile && (
-            <div className="portfolio-left" style={{ position: "relative", flex: "0 0 350px" }}>
+            <div className="portfolio-left" style={{ position: "relative", flex: "0 0 clamp(280px, 28vw, 350px)", minWidth: 0, minHeight: 0 }}>
               <svg viewBox="0 0 586 900" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 0 }} preserveAspectRatio="none">
                 <path d="M0 0H586C578.88 349.171 584.905 826.5 586 878C587.095 929.5 217.546 873.772 0 878C8.66129 535.119 8.49425 342.88 0 0Z" fill="#E7E0CA" />
               </svg>
 
-              <div style={{ position: "relative", zIndex: 1, display: "flex", flexDirection: "column", alignItems: "center", padding: "26px 22px 26px", paddingTop: section === "about" ? "120px" : "80px", height: "100%", gap: section === "about" ? "12px" : "5px", justifyContent: section === "about" ? "center" : "flex-start",  }}>
-                <div style={{ width: "100%", display: "flex", justifyContent: "center", alignItems: "center", marginBottom: -10 }}>
+              <div className="portfolio-profile-content" style={{ position: "relative", zIndex: 1, display: "flex", flexDirection: "column", alignItems: "center", padding: "clamp(24px, 7vh, 72px) 22px 36px", height: "100%", gap: 10, justifyContent: "flex-start", overflowY: "auto", overflowX: "hidden" }}>
+                <div style={{ width: "100%", display: "flex", justifyContent: "center", alignItems: "center", marginBottom: -16 }}>
               <div style={{ width: 22, height: 22, borderRadius: "50%", background: "#7B4A2D", zIndex: 1 }} />
               </div>
-                <div style={{ width: 210, height: 185, background: "#F8F4F0", borderRadius: 10, boxShadow: "0 4px 14px rgba(0,0,0,0.10)", padding: "0px", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <div style={{ width: 210, maxWidth: "100%", aspectRatio: "210 / 185", background: "#F8F4F0", borderRadius: 10, boxShadow: "0 4px 14px rgba(0,0,0,0.10)", padding: "0px", display: "flex", alignItems: "center", justifyContent: "center" }}>
                   <div style={{ width: "100%", height: "100%", borderRadius: 6, overflow: "hidden" }}>
                     <img key={leftImg} src={leftImg} alt="Profile" style={{ width: "100%", height: "100%", objectFit: "cover", animation: "fadeIn 0.4s ease" }} />
                   </div>
                 </div>
-                <div style={{ alignSelf: "flex-end", marginRight: 4, marginTop: 6, color: "#2d2d5e", opacity: 0.7 }}>
-                </div>
+                {leftHashtags && (
+                  <p className="font-halfre" style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "#1a1a2e", textAlign: "center", animation: "fadeIn 0.3s ease" }}>{leftHashtags}</p>
+                )}
                 
-                <div style={{ alignSelf: "center", marginTop: 4, minHeight: "24px" }}>
-                  {leftHashtags && <p className="font-halfre" style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "#1a1a2e", textAlign: "center", animation: "fadeIn 0.3s ease" }}>{leftHashtags}</p>}
-                </div>
-                {/* <div style={{ width: "100%", height: 1, background: "#c4bda8", margin: "0px 0px", flexShrink: 0 }} /> */}
-                
-                <p key={leftName} className="font-surgena" style={{ margin: "0 0 3px", fontSize: 26, fontWeight: 800, color: "#1a1a2e", textAlign: "center", animation: "slideUp 0.35s ease" }}>{leftName}</p>
-                <p key={leftSubtitle} style={{ margin: "0 0 8px", fontSize: 12, color: "#555", textAlign: "center", animation: "slideUp 0.35s ease", minHeight: 18 }}>{leftSubtitle}</p>
-                {leftExpDesc && <p key={leftExpDesc} style={{ margin: "0 0 10px", fontSize: 11, color: "#444", textAlign: "center", lineHeight: 1.6, padding: "0 8px", animation: "slideUp 0.35s ease" }}>{leftExpDesc}</p>}
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center", marginBottom: 16, marginTop: 4 }}>
+                <p key={leftName} className="font-surgena" style={{ margin: "0", fontSize: "clamp(22px, 2.3vw, 26px)", lineHeight: 1.2, fontWeight: 800, color: "#1a1a2e", textAlign: "center", animation: "slideUp 0.35s ease" }}>{leftName}</p>
+                <p key={leftSubtitle} style={{ margin: "0", fontSize: 12, lineHeight: 1.5, color: "#555", textAlign: "center", animation: "slideUp 0.35s ease" }}>{leftSubtitle}</p>
+                {leftExpDesc && <p key={leftExpDesc} style={{ margin: "0", fontSize: 11, color: "#444", textAlign: "center", lineHeight: 1.6, padding: "0 8px", animation: "slideUp 0.35s ease" }}>{leftExpDesc}</p>}
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center", marginBottom: 12, marginTop: 2 }}>
                   {[leftTag1, leftTag2].filter(Boolean).map((label) => (
-                    <span key={label} style={{ background: "#1a1a2e", color: "#E7E0CA", fontSize: 11, fontWeight: 600, padding: "5px 13px", borderRadius: 20, animation: "slideUp 0.35s ease" }}>{label}</span>
+                    <span key={label} style={{ background: "#1a1a2e", color: "#E7E0CA", fontSize: 11, fontWeight: 600, padding: "5px 13px", borderRadius: 20, maxWidth: "100%", overflowWrap: "anywhere", textAlign: "center", animation: "slideUp 0.35s ease" }}>{label}</span>
                   ))}
                 </div>
-                <div style={{ display: "flex", gap: 22, marginTop: "auto", paddingBottom: 4 }}>
+                <div style={{ display: "flex", gap: 22, marginTop: "auto", paddingTop: 10, paddingBottom: 4, justifyContent: "center", flexWrap: "wrap" }}>
                   {[
                     { icon: <GitHubIcon key="gh" />,   href: "https://github.com/marjorie033" },
                     { icon: <LinkedInIcon key="in" />, href: "https://www.linkedin.com/in/marjorie-matilos-a4767435a/" },
@@ -281,14 +356,16 @@ const handleDesktopScroll = (e) => {
               ref={mobileWrapRef}
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
-              style={{ flex: 1, position: "relative", overflow: "hidden" }}
+              onTouchCancel={resetTouch}
+              style={{ flex: 1, minHeight: 0, minWidth: 0, position: "relative", overflow: "hidden" }}
             >
               {/* Current section — stays put */}
-              {renderPanel(currentIdx, { zIndex: 1 })}
+              {renderPanel(currentIdx, { zIndex: 1, pointerEvents: nextIdx === null ? "auto" : "none" })}
 
               {/* Incoming section — slides over */}
               {nextIdx !== null && renderPanel(nextIdx, {
                 zIndex: 2,
+                pointerEvents: "none",
                 transform: `translateY(${slidePercent}%)`,
                 willChange: "transform",
                 boxShadow: isForward
@@ -305,17 +382,17 @@ const handleDesktopScroll = (e) => {
               ref={scrollRef}
               data-scroll-container
               onScroll={handleDesktopScroll}
-              style={{ flex: 1, background: "#F1EAE9", borderRadius: 16, position: "relative", overflowY: "scroll", height: "100%" }}
+              style={{ flex: "1 1 0", minWidth: 0, minHeight: 0, background: "#F1EAE9", borderRadius: 16, position: "relative", overflowY: "auto", overflowX: "hidden", height: "100%" }}
             >
-              <div style={{ display: "flex", flexDirection: "column" }}>
+              <div style={{ display: "flex", flexDirection: "column", height: "100%", minWidth: 0 }}>
                 
                 {/* ABOUT SECTION */}
-                <div style={{ minHeight: "100vh", position: "relative" }}>
-                  <AboutPanel visible={section === "about"} setSelectedCert={setSelectedCert} scrollContainer={scrollRef} />
+                <div style={{ minHeight: "100%", position: "relative", flexShrink: 0, minWidth: 0 }}>
+                  <AboutPanel visible={section === "about"} setSelectedCert={openCertificate} scrollContainer={scrollRef} />
                 </div>
                 
                 {/* EXPERIENCES SECTION */}
-                <div id="experiences" style={{ minHeight: "100vh", position: "relative" }}>
+                <div id="experiences" style={{ minHeight: "100%", position: "relative", flexShrink: 0, minWidth: 0 }}>
                   <ExperiencesPanel 
                     visible={section === "experiences"} 
                     activeIdx={activeExpIdx} 
@@ -327,7 +404,7 @@ const handleDesktopScroll = (e) => {
                 </div>
 
                 {/* EDUCATION SECTION */}
-                <div id="education" style={{ minHeight: "100vh", position: "relative" }}>
+                <div id="education" style={{ minHeight: "100%", position: "relative", flexShrink: 0, minWidth: 0 }}>
                   <EducationPanel 
                     visible={section === "education"} 
                     activeIdx={activeEduIdx} 
@@ -347,13 +424,35 @@ const handleDesktopScroll = (e) => {
       </div>
 
       {/* ── Certificate lightbox ── */}
-      {selectedCert && (
-        <div style={{ position: "fixed", inset: 0, backgroundColor: "rgba(0,0,0,0.65)", zIndex: 9999, display: "flex", justifyContent: "center", alignItems: "center", backdropFilter: "blur(2px)" }} onClick={() => setSelectedCert(null)}>
-          <div style={{ position: "relative", display: "inline-flex", background: "#fff", borderRadius: 12, boxShadow: "0 30px 60px rgba(0,0,0,0.4)" }} onClick={(e) => e.stopPropagation()}>
-            <button onClick={() => setSelectedCert(null)} style={{ cursor: "inherit", position: "absolute", top: 15, right: 20, background: "rgba(255,255,255,0.7)", border: "none", borderRadius: "50%", width: 36, height: 36, display: "flex", justifyContent: "center", alignItems: "center", fontSize: 16, fontWeight: "bold", color: "#1a1a2e", zIndex: 10 }}>✕</button>
-            <img src={selectedCert} alt="Expanded" style={{ maxWidth: "90vw", maxHeight: "85vh", width: "auto", height: "auto", display: "block", borderRadius: 12 }} />
-          </div>
-        </div>
+      {selectedCert && createPortal(
+        <div className="portfolio-cert-overlay" role="dialog" aria-modal="true" aria-label="Certificate preview"
+          onClick={() => setSelectedCert(null)}
+          onTouchStart={(e) => e.stopPropagation()}
+          onTouchEnd={(e) => e.stopPropagation()}
+          onWheel={(e) => e.stopPropagation()}
+          style={{ position: "fixed", inset: 0, backgroundColor: "rgba(0,0,0,0.65)", zIndex: 99999, display: "flex", justifyContent: "center", alignItems: "center", padding: isMobile ? "max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom))" : 16, boxSizing: "border-box", backdropFilter: "blur(2px)", overflow: "auto", overscrollBehavior: "contain" }}>
+          {isMobile ? (
+            <div onClick={(e) => e.stopPropagation()} style={{
+              width: "100%", maxWidth: 680, minWidth: 0, maxHeight: "100%",
+              display: "flex", flexDirection: "column", boxSizing: "border-box",
+              background: "#fff", borderRadius: 12, padding: 12,
+              boxShadow: "0 30px 60px rgba(0,0,0,0.4)"
+            }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, paddingBottom: 10, flexShrink: 0 }}>
+                <span className="font-halfre" style={{ fontWeight: 700, fontSize: 14, color: "#1a1a2e" }}>Certificate preview</span>
+                <button type="button" autoFocus aria-label="Close certificate preview" onClick={() => setSelectedCert(null)} style={{ cursor: "inherit", background: "#F1EAE9", border: "none", borderRadius: "50%", width: 44, height: 44, flexShrink: 0, display: "grid", placeItems: "center", fontSize: 18, color: "#1a1a2e", touchAction: "manipulation" }}>✕</button>
+              </div>
+              <div style={{ minHeight: 0, overflow: "auto", display: "flex", justifyContent: "center", background: "#fff", borderRadius: 6 }}>
+                <img src={selectedCert} alt="Expanded certificate" style={{ display: "block", width: "100%", height: "auto", maxHeight: "calc(100dvh - 140px - env(safe-area-inset-top) - env(safe-area-inset-bottom))", objectFit: "contain", alignSelf: "center" }} />
+              </div>
+            </div>
+          ) : (
+            <div style={{ position: "relative", display: "inline-flex", maxWidth: "100%", maxHeight: "100%", background: "#fff", borderRadius: 12, boxShadow: "0 30px 60px rgba(0,0,0,0.4)" }} onClick={(e) => e.stopPropagation()}>
+              <button type="button" aria-label="Close certificate preview" onClick={() => setSelectedCert(null)} style={{ cursor: "inherit", position: "absolute", top: 8, right: 8, background: "rgba(255,255,255,0.85)", border: "none", borderRadius: "50%", width: 36, height: 36, display: "flex", justifyContent: "center", alignItems: "center", fontSize: 16, fontWeight: "bold", color: "#1a1a2e", zIndex: 10 }}>✕</button>
+              <img src={selectedCert} alt="Expanded" style={{ maxWidth: "90vw", maxHeight: "85vh", width: "auto", height: "auto", objectFit: "contain", display: "block", borderRadius: 12 }} />
+            </div>
+          )}
+        </div>, document.body
       )}
     </>
   );
@@ -364,14 +463,14 @@ const handleDesktopScroll = (e) => {
 
 function MobileProfileCard({ leftImg, leftName, leftSubtitle, leftTag1, leftTag2, leftHashtags, leftExpDesc }) {
   return (
-    <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "48px 28px 40px", position: "relative", overflow: "hidden" }}>
+    <div style={{ width: "100%", minHeight: "100%", display: "flex", flexDirection: "column", alignItems: "center", padding: "clamp(32px, 6vh, 56px) clamp(24px, 7vw, 32px) max(40px, env(safe-area-inset-bottom))", position: "relative", overflow: "hidden" }}>
 
       {/* Background blob shape — same SVG as desktop left panel */}
       <svg viewBox="0 0 586 900" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 0 }} preserveAspectRatio="xMidYMid slice">
         <path d="M0 0H586C578.88 349.171 584.905 826.5 586 878C587.095 929.5 217.546 873.772 0 878C8.66129 535.119 8.49425 342.88 0 0Z" fill="#D9D1B8" />
       </svg>
 
-      <div style={{ position: "relative", zIndex: 1, display: "flex", flexDirection: "column", alignItems: "center", width: "100%" }}>
+      <div className="portfolio-profile-content" style={{ position: "relative", zIndex: 1, display: "flex", flexDirection: "column", alignItems: "center", width: "100%", maxWidth: 420, margin: "auto 0", flexShrink: 0 }}>
 
         {/* Decorative row */}
 <div style={{ width: "100%", display: "flex", justifyContent: "center", alignItems: "center", zIndex: 1, marginBottom: -10 }}>
@@ -379,16 +478,13 @@ function MobileProfileCard({ leftImg, leftName, leftSubtitle, leftTag1, leftTag2
 </div>
 
         {/* Profile image */}
-        <div style={{ width: 200, height: 205, background: "#F8F4F0", borderRadius: 12, overflow: "hidden", boxShadow: "0 6px 24px rgba(0,0,0,0.13)" }}>
+        <div style={{ width: "clamp(130px, 28vh, 200px)", maxWidth: "100%", aspectRatio: "200 / 205", background: "#F8F4F0", borderRadius: 12, overflow: "hidden", boxShadow: "0 6px 24px rgba(0,0,0,0.13)" }}>
           <img src={leftImg} alt="Profile" style={{ width: "100%", height: "100%", objectFit: "cover", animation: "fadeIn 0.4s ease" }} />
-        </div>
-
-        <div style={{ alignSelf: "flex-end", marginTop: 8, marginRight: 4, color: "#2d2d5e", opacity: 0.7 }}>
         </div>
 
         {/* Hashtags */}
         {leftHashtags && (
-          <p className="font-halfre" style={{ margin: "6px 0 0", fontSize: 13, fontWeight: 700, color: "#1a1a2e", textAlign: "center" }}>
+          <p className="font-halfre" style={{ margin: "12px 0 0", fontSize: 13, fontWeight: 700, color: "#1a1a2e", textAlign: "center" }}>
             {leftHashtags}
           </p>
         )}
@@ -396,12 +492,12 @@ function MobileProfileCard({ leftImg, leftName, leftSubtitle, leftTag1, leftTag2
         <div style={{ width: "80%", height: 1, background: "#b8b0a0", margin: "14px 0" }} />
 
         {/* Name */}
-        <p className="font-surgena" style={{ margin: "0 0 4px", fontSize: 28, fontWeight: 800, color: "#1a1a2e", textAlign: "center" }}>
+        <p className="font-surgena" style={{ margin: "0 0 4px", fontSize: "clamp(22px, 6vw, 28px)", lineHeight: 1.2, fontWeight: 800, color: "#1a1a2e", textAlign: "center" }}>
           {leftName}
         </p>
 
         {/* Subtitle */}
-        <p style={{ margin: "0 0 10px", fontSize: 13, color: "#555", textAlign: "center" }}>
+        <p style={{ margin: "0 0 10px", fontSize: 13, lineHeight: 1.5, color: "#555", textAlign: "center" }}>
           {leftSubtitle}
         </p>
 
@@ -413,16 +509,16 @@ function MobileProfileCard({ leftImg, leftName, leftSubtitle, leftTag1, leftTag2
         )}
 
         {/* Tags */}
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center", marginBottom: 24 }}>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center", marginBottom: 20 }}>
           {[leftTag1, leftTag2].filter(Boolean).map((label) => (
-            <span key={label} style={{ background: "#1a1a2e", color: "#E7E0CA", fontSize: 12, fontWeight: 600, padding: "6px 16px", borderRadius: 20 }}>
+            <span key={label} style={{ background: "#1a1a2e", color: "#E7E0CA", fontSize: 12, fontWeight: 600, padding: "6px 16px", borderRadius: 20, maxWidth: "100%", overflowWrap: "anywhere", textAlign: "center" }}>
               {label}
             </span>
           ))}
         </div>
 
         {/* Social links */}
-        <div style={{ display: "flex", gap: 24 }}>
+        <div style={{ display: "flex", gap: 24, justifyContent: "center", flexWrap: "wrap" }}>
           {[
             { icon: <GitHubIcon />,   href: "https://github.com/marjorie033" },
             { icon: <LinkedInIcon />, href: "https://www.linkedin.com/in/marjorie-matilos-a4767435a/" },

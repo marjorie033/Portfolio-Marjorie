@@ -12,16 +12,18 @@ export default function ContactSection2() {
     <>
       {/* ── CONTACT ──────────────────────────────────────────────── */}
       <section
-        id="contact"
-        style={{
-          position: 'relative',
-          overflow: 'hidden',
-          minHeight: 'clamp(420px, 56vw, 720px)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
+  id="contact"
+  className="contact-section-2"
+  style={{
+    position: 'relative',
+    overflow: 'hidden',
+    minHeight: 'clamp(420px, 56vw, 720px)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    boxSizing: 'border-box',
+  }}
+>
 
         {/* ── Content centered on top of the white blob ── */}
         <div style={{

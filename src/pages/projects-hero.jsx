@@ -31,7 +31,7 @@ function ProjectCard({ project, index }) {
   return (
     <div
       ref={ref}
-      className="relative w-full mx-auto"
+      className="project-list-card relative w-full mx-auto"
       style={{
         maxWidth: "520px",
         opacity: visible ? 1 : 0,
@@ -81,7 +81,7 @@ function ProjectCard({ project, index }) {
             {project.tags}
           </p>
           <div className="flex items-end justify-between gap-4">
-            <p className="text-[13px] md:text-[14px] text-[#15141F]/70 leading-relaxed" style={{ maxWidth: "75%" }}>
+            <p className="project-card-description text-[13px] md:text-[14px] text-[#15141F]/70 leading-relaxed">
               {project.description}
             </p>
             {project.path ? (
@@ -131,7 +131,7 @@ setActiveLink(label);
 };
 
   return (
-    <>
+    <div className="projects-page">
       <SEO title="Projects" />
       {/* 👻 ─── HERO ─── */}
       <section className="hero-section relative bg-[#FFF] flex flex-col items-center justify-between px-4 sm:px-6 font-surgena">
@@ -166,8 +166,8 @@ setActiveLink(label);
         </div>
 
         {/* ── Filter Nav (sticky) ── */}
-        <nav className="projects-nav w-screen -mx-4 sm:-mx-6 mt-8 sm:mt-10">
-          <div className="nav-scroll flex items-center justify-center gap-5 sm:gap-8 md:gap-10 px-4 sm:px-6 py-3 sm:py-4 w-full">
+        <nav className="projects-nav mt-8 sm:mt-10">
+  <div className="nav-scroll flex items-center gap-5 sm:gap-8 md:gap-10 px-4 sm:px-6 py-3 sm:py-4">
             {navLinks.map(({ label, short }) => (
   <button
     key={label}
@@ -187,17 +187,25 @@ setActiveLink(label);
       </section>
 
       {/* 👻 ─── CARDS GRID ─── */}
-      <section
-        ref={cardsRef}
-        className="bg-[#FFF] px-4 sm:px-6 py-10 sm:py-14 md:py-20 font-surgena scroll-mt-16"
-      >
-        <div className="cards-grid">
-          {filteredProjects.map((project, idx) => (
-            <ProjectCard key={project.title} project={project} index={idx} />
-          ))}
-        </div>
-        <ContactSection2 />
-      </section>
-    </>
+<section
+  ref={cardsRef}
+  className="bg-[#FFF] px-4 sm:px-6 py-10 sm:py-14 md:py-20 font-surgena scroll-mt-16"
+>
+  <div className="cards-grid">
+    {filteredProjects.map((project, idx) => (
+      <ProjectCard
+        key={project.title}
+        project={project}
+        index={idx}
+      />
+    ))}
+  </div>
+
+  {/* 👻 ─── CONTACT SECTION ─── */}
+  <div className="projects-contact-spacing">
+    <ContactSection2 />
+  </div>
+</section>
+</div>
   );
 }
