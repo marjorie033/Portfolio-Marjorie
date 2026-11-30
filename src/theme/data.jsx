@@ -47,6 +47,8 @@ import rg6 from '../assets/projects/d6.jpg';
 import rg7 from '../assets/projects/d7.jpg';
 import rg8 from '../assets/projects/d9.jpg';
 
+import cebutravelsupport from '../assets/projects/cebutravelsupport.png';
+
 // ── Home | Tools Section ─────────────────────────────────────────────────────────────
 export const tools = [
   { name: 'Figma',       icon: <img src={figma}        alt="Figma"        style={{ height: '1em', width: 'auto' }} /> },
@@ -193,6 +195,14 @@ export const projectsData = [
     image: itshotdogtime,
     description: "A food brand website built on WordPress with bold visuals and a playful layout that reflects the brand's energetic personality.",
     path: "https://itshotdogtime.ca/"
+  },
+  {
+    title: "Cebu Travel Support",
+    category: "Web",
+    tags: "Web Developer/Designer - Layout - Wordpress",
+    image: cebutravelsupport,
+    description: "A travel website for Cebu, designed to showcase local attractions and provide useful information for Japanese tourists.",
+    path: "https://cebutravelsupport.com/"
   },
   {
     title: "Whaloo",
