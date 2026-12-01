@@ -14,7 +14,7 @@ function ProjectCard({ project, stackIndex, dragY, isDragging }) {
   const opacity = stackIndex === 0 ? 1 : Math.max(0, 1 - stackIndex * 0.25)
 
   return (
-    <div style={{
+    <div className="projects-card-layer" style={{
       position: 'absolute',
       top: 0, left: 0, right: 0,
       transformOrigin: 'top center',
@@ -30,7 +30,7 @@ function ProjectCard({ project, stackIndex, dragY, isDragging }) {
       pointerEvents: stackIndex === 0 ? 'auto' : 'none',
     }}>
 
-      <div style={{
+      <div className="projects-card-shell" style={{
         background: '#FFFFFF',
         borderRadius: 20,
         overflow: 'hidden',
@@ -45,7 +45,8 @@ function ProjectCard({ project, stackIndex, dragY, isDragging }) {
         rel="noopener noreferrer"
         style={{ display: 'block', textDecoration: 'none' }}>
     
-        <div onMouseEnter={() => setIsImageHovered(true)}
+        <div className="projects-card-image"
+             onMouseEnter={() => setIsImageHovered(true)}
              onMouseLeave={() => setIsImageHovered(false)}
             style={{
               position: "relative",
@@ -55,7 +56,7 @@ function ProjectCard({ project, stackIndex, dragY, isDragging }) {
               cursor: "inherit",
             }}>
           {/* Status badge */}
-          <div style={{
+          <div className="projects-card-badge projects-card-status" style={{
             position: 'absolute', top: 14, left: 14, zIndex: 2,
             background: project.accent,
             color: '#15141F',
@@ -70,7 +71,7 @@ function ProjectCard({ project, stackIndex, dragY, isDragging }) {
           </div>
 
           {/* Date badge */}
-          <div style={{
+          <div className="projects-card-badge projects-card-date" style={{
             position: 'absolute', top: 14, right: 14, zIndex: 2,
             background: 'rgb(255, 255, 255)',
             color: '#73643C',
@@ -112,21 +113,21 @@ function ProjectCard({ project, stackIndex, dragY, isDragging }) {
         </a>
 
         {/* Content */}
-        <div style={{ padding: '20px 24px 26px' }}>
-          <h3 className="font-halfre" style={{
+        <div className="projects-card-content" style={{ padding: '20px 24px 26px' }}>
+          <h3 className="font-halfre projects-card-title" style={{
             fontSize: 26, fontWeight: 600, color: '#15141F',
             margin: '0 0 8px', WebkitFontSmoothing: 'antialiased',
           }}>
             {project.title}
           </h3>
-          <p className="font-halfre" style={{
+          <p className="font-halfre projects-card-description" style={{
             fontSize: 14, color: '#737279', lineHeight: 1.65, margin: '0 0 16px',
           }}>
             {project.description}
           </p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {project.tags.map(tag => (
-              <span key={tag} className="font-halfre" style={{
+              <span key={tag} className="font-halfre projects-card-tag" style={{
                 background: project.accent,
                 color: '#15141F',
                 borderRadius: 999,
@@ -280,6 +281,144 @@ const pawRef = useRef(null)
         position: 'relative',
       }}
     >
+      {/* Mobile-only card sizing overrides. Desktop styles remain unchanged. */}
+      <style>{`
+        @media (max-width: 768px) {
+          .projects-card-stack {
+            width: calc(100% - 32px) !important;
+            max-width: 500px !important;
+            padding: 0 !important;
+            height: 400px !important;
+          }
+
+          .projects-card-layer {
+            left: 0 !important;
+            right: 0 !important;
+            width: 100%;
+          }
+
+          .projects-card-shell {
+            width: 100%;
+            box-sizing: border-box;
+            border-radius: 17px !important;
+          }
+
+          .projects-card-image {
+            height: clamp(150px, 32vw, 185px) !important;
+          }
+
+          .projects-card-content {
+            padding: 16px 18px 19px !important;
+          }
+
+          .projects-card-title {
+            font-size: clamp(21px, 4.8vw, 24px) !important;
+          }
+
+          .projects-card-description {
+            font-size: 13px !important;
+            line-height: 1.55 !important;
+          }
+
+          .projects-card-badge {
+            top: 10px !important;
+            max-width: calc(50% - 24px);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            padding: 4px 10px !important;
+            font-size: 11px !important;
+          }
+
+          .projects-card-status { left: 10px !important; }
+          .projects-card-date { right: 10px !important; }
+
+          .projects-card-tag {
+            padding: 4px 10px !important;
+            font-size: 11px !important;
+          }
+
+          .projects-heading {
+            font-size: clamp(25px, 6vw, 32px) !important;
+            margin-bottom: 20px !important;
+            padding: 0 12px;
+          }
+
+          .projects-cat-paw {
+            width: 88px !important;
+          }
+        }
+
+        @media (max-width: 480px) {
+          .projects-card-stack {
+            width: calc(100% - 28px) !important;
+            height: 380px !important;
+          }
+
+          .projects-card-image {
+            height: 148px !important;
+          }
+
+          .projects-card-content {
+            padding: 15px 16px 18px !important;
+          }
+
+          .projects-card-title {
+            font-size: 21px !important;
+          }
+
+          .projects-card-description {
+            font-size: 12.5px !important;
+            line-height: 1.5 !important;
+          }
+
+          .projects-heading {
+            margin-bottom: 17px !important;
+          }
+        }
+
+        @media (max-width: 360px) {
+          .projects-card-stack {
+            width: calc(100% - 24px) !important;
+            height: 355px !important;
+          }
+
+          .projects-card-image {
+            height: 132px !important;
+          }
+
+          .projects-card-content {
+            padding: 13px 14px 16px !important;
+          }
+
+          .projects-card-title {
+            font-size: 19px !important;
+          }
+
+          .projects-card-description {
+            font-size: 12px !important;
+          }
+
+          .projects-card-badge {
+            font-size: 10px !important;
+            padding: 3px 8px !important;
+          }
+
+          .projects-card-tag {
+            font-size: 10px !important;
+            padding: 3px 9px !important;
+          }
+
+          .projects-heading {
+            font-size: 24px !important;
+          }
+
+          .projects-cat-paw {
+            width: 78px !important;
+          }
+        }
+      `}</style>
+
       {/* Sticky viewport */}
       <div style={{
         position: 'sticky',
@@ -297,7 +436,7 @@ margin: 0,
       }}>
 
         {/* Heading — tightened bottom margin */}
-        <h2 className="font-surgena" style={{
+        <h2 className="font-surgena projects-heading" style={{
           fontSize: 'clamp(26px, 3.5vw, 44px)',
           fontWeight: 600,
           color: '#FFFFFF',
@@ -314,6 +453,7 @@ margin: 0,
         {/* Card stack area */}
           <div
             ref={stackRef}
+            className="projects-card-stack"
             style={{
               position: 'relative',
               width: '100%',
@@ -342,6 +482,7 @@ margin: 0,
          {/* Cat paw */}
 <div
   ref={pawRef}
+  className="projects-cat-paw"
   aria-hidden="true"
   style={{
     position: 'absolute',

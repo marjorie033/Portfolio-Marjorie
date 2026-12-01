@@ -10,6 +10,19 @@ const EMAILJS_SERVICE_ID  = import.meta.env.VITE_EMAILJS_SERVICE_ID;
 const EMAILJS_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID; 
 
 
+// import { useState, useEffect, useRef } from "react";
+// import FloatingStar from '../theme/svgs.jsx'
+// import SEO from '../widgets/SEO.jsx'
+// import '../theme/index.css'
+// import '../theme/contact-me.mobile-overrides.css' // Mobile-only Contact page overrides
+// import { CatSVGDesktop, CatSVGMobile, CheckIcon, SocialIcon } from "../theme/icons";
+// import emailjs from '@emailjs/browser';
+
+// const EMAILJS_PUBLIC_KEY  = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+// const EMAILJS_SERVICE_ID  = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+// const EMAILJS_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID; 
+
+
 /* ── Social data ────────────────────────────────── */
 const socials = [
   { label: "Github", color: "#15141F", href: "https://github.com/marjorie033" },
@@ -154,13 +167,12 @@ export default function ContactPage() {
     return () => document.removeEventListener("mousedown", handleOutsideClick);
   }, [selectOpen]);
 
-  // Close dropdown if the snap-scroll container scrolls away
+  // Close the dropdown when the page scrolls (mobile uses natural window scrolling).
   useEffect(() => {
     if (!selectOpen) return;
-    const scrollEl = document.getElementById("cp-scroll");
     const close = () => setSelectOpen(false);
-    if (scrollEl) scrollEl.addEventListener("scroll", close, { passive: true });
-    return () => { if (scrollEl) scrollEl.removeEventListener("scroll", close); };
+    window.addEventListener("scroll", close, { passive: true });
+    return () => window.removeEventListener("scroll", close);
   }, [selectOpen]);
 
   return (

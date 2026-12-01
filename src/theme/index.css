@@ -1091,69 +1091,389 @@ html {
           .cp-s2 { padding: 40px 36px; }
         }
 
-        /* ═══ MOBILE (≤640px) ═══ */
-        @media (max-width: 640px) {
-          .cp-s1-body {
-            padding: 162px 24px 0 24px;
-            /* On mobile: stack content above, cat sits at bottom flush */
-            align-items: flex-start;
-            flex-direction: column;
-            justify-content: flex-start;
-          }
+/* ═══ MOBILE (≤640px) ═══ */
+@media (max-width: 640px) {
+  /* Let the document scroll naturally on phones instead of trapping it
+     inside a short, snap-scrolling contact container. */
+  html,
+  body {
+    height: auto !important;
+    min-height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    scroll-behavior: smooth;
+  }
 
-          .cp-content {
-            padding-bottom: 16px;
-            width: 100%;
-            z-index: 2;
-          }
+  #root {
+    height: auto !important;
+    min-height: 100svh !important;
+    overflow: visible !important;
+  }
 
-          .cp-heading { margin-bottom: 10px; }
-          .cp-subtext { font-size: 15px; margin-bottom: 24px; }
+  .cp-scroll {
+    position: relative;
+    width: 100%;
+    height: auto !important;
+    min-height: 100svh;
+    max-height: none;
+    overflow: visible !important;
+    overflow-x: clip !important;
+    overflow-y: visible !important;
+    scroll-snap-type: none !important;
+    overscroll-behavior-y: auto;
+    -webkit-overflow-scrolling: touch;
+    box-sizing: border-box;
+  }
 
-          /* Keep 2-col 2-row socials on mobile */
-          .cp-grid { grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+  .cp-section {
+    position: relative;
+    width: 100%;
+    height: auto !important;
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
+    scroll-snap-align: none !important;
+    scroll-snap-stop: normal !important;
+    box-sizing: border-box;
+  }
 
-          /* Social icon + label smaller on mobile */
-          .cp-grid a > div { width: 40px !important; height: 40px !important; }
-          .cp-grid a > span { font-size: 13px !important; }
-          .cp-grid a { gap: 10px !important; }
+  /* First section: clean content area with the cat anchored to the bottom. */
+  .cp-s1 {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    height: auto;
+    min-height: 80vh;
+    min-height: 80svh;
+    min-height: 80dvh;
+    padding: 0;
+    padding-top: 60px;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
 
-          /* Switch to mobile cat */
-          .cp-cat-desktop { display: none; }
-          .cp-cat-mobile { display: block; }
+  .cp-s1-body {
+    position: relative;
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    width: 100%;
+    height: auto;
+    min-height: calc(50vh - 22px);
+    min-height: calc(50svh - 22px);
+    min-height: calc(50dvh - 22px);
+    padding: clamp(42px, 7vh, 56px) 20px 0;
+    overflow: visible;
+    box-sizing: border-box;
+  }
 
-          /* Cat: full width, anchored to footer bar, no side offsets */
-          .cp-cat-wrap {
-            position: absolute;
-            right: 0;
-            left: 0;
-            bottom: 0;           /* flush to footer bar */
-            width: 100%;
-            max-width: 320px;
-            margin: 0 auto;      /* won't apply to absolute, but keeps intent clear */
-            /* Center horizontally */
-            left: 50%;
-            transform: translateX(-50%);
-          }
+  /* Decorative stars stay subtle and behind the text. */
+  .cp-s1-body > svg {
+    z-index: 0 !important;
+    opacity: 0.22;
+    pointer-events: none;
+  }
 
-          /* Scroll hint: hide on mobile (cat takes that space) */
-          .cp-scroll-hint { display: none; }
+  .cp-content {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    height: auto;
+    margin: 0 auto;
+    padding: 0;
+    text-align: center;
+    visibility: visible;
+    opacity: 1;
+    box-sizing: border-box;
+  }
 
-          .cp-s2 { padding: 32px 20px; align-items: flex-start; }
-          .cp-form-wrap { max-width: 100%; }
-          .cp-form-heading { margin-bottom: 24px; }
-          .cp-form-layout { grid-template-columns: 1fr; gap: 0; }
-          .cp-form-left { gap: 12px; margin-bottom: 12px; }
-          .cp-textarea { height: 130px; }
-          .cp-form-bottom { flex-direction: column; align-items: stretch; }
-          .cp-send-btn { justify-content: center; }
-        }
+  .cp-heading {
+    display: block;
+    position: relative;
+    margin: 0 0 12px;
+    color: #15141F;
+    font-size: clamp(40px, 10vw, 54px);
+    line-height: 1.08;
+    text-align: center;
+    visibility: visible;
+    opacity: 1;
+  }
 
-        /* ═══ VERY SMALL MOBILE (≤380px) ═══ */
-        @media (max-width: 380px) {
-          .cp-s1-body { padding: 24px 18px 0 18px; }
-          .cp-cat-wrap { max-width: 260px; }
-        }
+  .cp-subtext {
+    max-width: 340px;
+    margin: 0 auto 24px;
+    font-size: clamp(14px, 3.8vw, 16px);
+    line-height: 1.55;
+    text-align: center;
+  }
+
+  .cp-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    justify-items: start;
+    gap: 16px 12px;
+    width: 100%;
+    max-width: 350px;
+    margin: 0 auto;
+  }
+
+  .cp-grid > a {
+    display: flex;
+    align-items: center;
+    gap: 9px !important;
+    min-width: 0;
+    max-width: 100%;
+    text-decoration: none;
+  }
+
+  .cp-grid > a > div {
+    width: 40px !important;
+    height: 40px !important;
+    flex: 0 0 40px;
+  }
+
+  .cp-grid > a > span {
+    min-width: 0;
+    font-size: clamp(13px, 3.6vw, 15px) !important;
+    line-height: 1.2;
+    overflow-wrap: normal;
+  }
+
+  /* Hide the desktop art; pin the mobile cat to the bottom edge of the
+     white section body, directly above the dark footer bar. */
+  .cp-cat-desktop {
+    display: none !important;
+  }
+
+  .cp-cat-mobile {
+    display: block !important;
+    position: absolute !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: 0 !important;
+    left: 50% !important;
+    width: min(66vw, 248px) !important;
+    max-width: 248px !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: translateX(-50%) !important;
+    z-index: 1;
+    line-height: 0;
+  }
+
+  .cp-cat-mobile svg {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    vertical-align: bottom;
+  }
+
+  .cp-scroll-hint {
+    display: none !important;
+  }
+
+  .cp-footer-bar {
+    display: block;
+    flex: 0 0 22px;
+    width: 100%;
+    height: 22px;
+    min-height: 22px;
+  }
+
+  /* Form section: one column and enough height for the complete form. */
+  .cp-s2 {
+    display: block;
+    width: 100%;
+    height: auto !important;
+    min-height: 100svh;
+    padding: clamp(36px, 7vh, 54px) 20px calc(32px + env(safe-area-inset-bottom));
+    overflow: visible;
+    box-sizing: border-box;
+  }
+
+  .cp-form-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 620px;
+    height: auto;
+    margin: 0 auto;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  .cp-form-heading {
+    display: block;
+    margin: 0 0 24px;
+    font-size: clamp(27px, 7vw, 38px);
+    line-height: 1.15;
+    text-align: center;
+  }
+
+  .cp-form-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    width: 100%;
+    height: auto;
+  }
+
+  .cp-form-left {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    min-width: 0;
+    margin-bottom: 0;
+  }
+
+  .cp-form-right {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .cp-input,
+  .cp-select,
+  .cp-textarea {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    font-size: 16px;
+  }
+
+  .cp-textarea {
+    min-height: 145px;
+    height: auto;
+    resize: vertical;
+  }
+
+  .cp-form-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    width: 100%;
+    margin-top: 18px;
+  }
+
+  .cp-error {
+    width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .cp-send-btn {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    box-sizing: border-box;
+  }
+
+  .cp-toast {
+    left: 16px;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    width: auto;
+    max-width: 440px;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+}
+
+/* ═══ SMALL MOBILE (≤420px) ═══ */
+@media (max-width: 420px) {
+  .cp-s1-body {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .cp-grid {
+    max-width: 330px;
+    column-gap: 8px;
+    row-gap: 15px;
+  }
+
+  .cp-grid > a {
+    gap: 8px !important;
+  }
+
+  .cp-grid > a > div {
+    width: 38px !important;
+    height: 38px !important;
+    flex-basis: 38px;
+  }
+
+  .cp-grid > a > span {
+    font-size: 14px !important;
+  }
+
+  .cp-cat-mobile {
+    width: min(66vw, 238px) !important;
+    max-width: 238px !important;
+  }
+
+  .cp-s2 {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+}
+
+/* ═══ VERY SMALL MOBILE (≤350px) ═══ */
+@media (max-width: 350px) {
+  .cp-s1-body {
+    padding-top: 38px;
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .cp-heading {
+    font-size: 38px;
+  }
+
+  .cp-subtext {
+    margin-bottom: 20px;
+    font-size: 14px;
+  }
+
+  .cp-grid {
+    max-width: 300px;
+    column-gap: 6px;
+    row-gap: 14px;
+  }
+
+  .cp-grid > a > div {
+    width: 34px !important;
+    height: 34px !important;
+    flex-basis: 34px;
+  }
+
+  .cp-grid > a > span {
+    font-size: 12.5px !important;
+  }
+
+  .cp-cat-mobile {
+    width: min(64vw, 218px) !important;
+    max-width: 218px !important;
+  }
+
+  .cp-s2 {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+}
+
+
      
 
 /* ── 👻 Project Pages ─────────────────────────────────────────────────────── */
