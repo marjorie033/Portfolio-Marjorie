@@ -44,7 +44,7 @@ function ProjectCard({ project, stackIndex, dragY, isDragging }) {
         target="_blank"
         rel="noopener noreferrer"
         style={{ display: 'block', textDecoration: 'none' }}>
-    
+
         <div className="projects-card-image"
              onMouseEnter={() => setIsImageHovered(true)}
              onMouseLeave={() => setIsImageHovered(false)}
@@ -52,7 +52,7 @@ function ProjectCard({ project, stackIndex, dragY, isDragging }) {
               position: "relative",
               height: 220,
               background: "#E0E0E0",
-              overflow: "hidden", 
+              overflow: "hidden",
               cursor: "inherit",
             }}>
           {/* Status badge */}
@@ -84,7 +84,7 @@ function ProjectCard({ project, stackIndex, dragY, isDragging }) {
           }}>
             {project.date}
           </div>
-          
+
 
           {project.image ? (
               <img
@@ -94,8 +94,8 @@ function ProjectCard({ project, stackIndex, dragY, isDragging }) {
                   width: "100%",
                   height: "100%",
                   objectFit: "cover",
-                  transition: "transform 0.5s ease", 
-                  transform: isImageHovered ? "scale(1.1)" : "scale(1)", 
+                  transition: "transform 0.5s ease",
+                  transform: isImageHovered ? "scale(1.1)" : "scale(1)",
                 }}
               />
             ) : (
@@ -149,127 +149,157 @@ function ProjectCard({ project, stackIndex, dragY, isDragging }) {
 // ── Projects Section ──────────────────────────────────────────────────────────
 
 export default function ProjectsSection() {
-const sectionRef = useRef(null)
-const stackRef = useRef(null)
-const pawRef = useRef(null)
+  const sectionRef = useRef(null)
+  const stageRef = useRef(null)
+  const stackRef = useRef(null)
+  const pawRef = useRef(null)
 
-  const [topIndex, setTopIndex]   = useState(0)
-  const [dragY, setDragY]         = useState(0)
+  // Latches to true if position: sticky doesn't actually pin on this device
+  const stickyBrokenRef = useRef(false)
+
+  const [topIndex, setTopIndex]     = useState(0)
+  const [dragY, setDragY]           = useState(0)
   const [pawVisible, setPawVisible] = useState(false)
-  const [pawY, setPawY]           = useState(0)
-  const [phase, setPhase]         = useState('idle')
+  const [pawY, setPawY]             = useState(0)
+  const [phase, setPhase]           = useState('idle')
+
+  // 'sticky' = normal CSS sticky (desktop + any phone where it works)
+  // 'before' | 'fixed' | 'after' = JS-driven pin, only used if sticky is broken
+  const [pinMode, setPinMode]       = useState('sticky')
 
   const CARD_HEIGHT  = 380
   const DRAG_THRESH  = 120
 
   useEffect(() => {
-  const handleScroll = () => {
-    if (
-      !sectionRef.current ||
-      !stackRef.current ||
-      !pawRef.current ||
-      !projects.length
-    ) return;
+    const handleScroll = () => {
+      if (
+        !sectionRef.current ||
+        !stageRef.current ||
+        !stackRef.current ||
+        !pawRef.current ||
+        !projects.length
+      ) return;
 
-    const rect = sectionRef.current.getBoundingClientRect();
-    const winH = stackRef.current.parentElement.clientHeight;
-    const secH = sectionRef.current.offsetHeight;
-    const scrolled = Math.max(-rect.top, 0);
+      const rect = sectionRef.current.getBoundingClientRect();
+      const stage = stageRef.current;
+      const winH = stage.clientHeight;
+      const secH = sectionRef.current.offsetHeight;
+      const scrolled = Math.max(-rect.top, 0);
 
-    // FIX: Reserve scroll space before the contact section
-    const endingSpace = winH * 0.25;
-    const range = Math.max(secH - winH - endingSpace, 1);
-    const progress = Math.min(scrolled / range, 1);
+      // ── Pin check ──
+      // While we're inside the section, a working sticky stage stays at
+      // top = 0. If it moves with the page instead, sticky is being blocked
+      // (usually by overflow on a parent, common on mobile), so we pin it
+      // ourselves with position: fixed.
+      if (!stickyBrokenRef.current) {
+        const insidePinnedRange = rect.top < -2 && rect.bottom > winH + 2;
+        if (insidePinnedRange && Math.abs(stage.getBoundingClientRect().top) > 2) {
+          stickyBrokenRef.current = true;
+        }
+      }
 
-    // FIX: Calculate the actual card and paw positions
-    const viewportRect =
-      stackRef.current.parentElement.getBoundingClientRect();
+      if (stickyBrokenRef.current) {
+        setPinMode(
+          rect.top > 0 ? 'before' : rect.bottom < winH ? 'after' : 'fixed'
+        );
+      }
 
-    const stackRect =
-      stackRef.current.getBoundingClientRect();
+      // Reserve scroll space before the contact section
+      const endingSpace = winH * 0.25;
+      const range = Math.max(secH - winH - endingSpace, 1);
+      const progress = Math.min(scrolled / range, 1);
 
-    const stackTop = stackRect.top - viewportRect.top;
-    const pawTop = stackTop + pawRef.current.offsetTop;
+      // Actual card and paw positions
+      const viewportRect = stage.getBoundingClientRect();
+      const stackRect = stackRef.current.getBoundingClientRect();
 
-    // Make sure the paw starts outside the visible viewport
-    const pawStart = Math.max(
-      200,
-      winH - pawTop + 24
-    );
+      const stackTop = stackRect.top - viewportRect.top;
+      const pawTop = stackTop + pawRef.current.offsetTop;
 
-    // Make sure both the card and paw fully exit the viewport
-    const dragDistance = Math.max(
-      winH,
-      winH - Math.min(stackTop, pawTop) + 24
-    );
+      // Paw starts outside the visible viewport
+      const pawStart = Math.max(200, winH - pawTop + 24);
 
-    // Original card progress calculation
-    const total = projects.length;
-    const sliceSize = 1 / total;
+      // Card and paw fully exit the viewport
+      const dragDistance = Math.max(
+        winH,
+        winH - Math.min(stackTop, pawTop) + 24
+      );
 
-    const cardIndex = Math.min(
-      Math.floor(progress / sliceSize),
-      total - 1
-    );
+      // Card progress
+      const total = projects.length;
+      const sliceSize = 1 / total;
 
-    const cardProg = progress >= 1
-      ? 1
-      : (progress - cardIndex * sliceSize) / sliceSize;
+      const cardIndex = Math.min(
+        Math.floor(progress / sliceSize),
+        total - 1
+      );
 
-    setTopIndex(cardIndex);
+      const cardProg = progress >= 1
+        ? 1
+        : (progress - cardIndex * sliceSize) / sliceSize;
 
-    // ── PHASE 1: Rising (Original) ──
-    if (cardProg < 0.35) {
-      const t = cardProg / 0.35;
+      setTopIndex(cardIndex);
 
-      setPawVisible(true);
-      setPawY(pawStart - t * pawStart);
-      setDragY(0);
-      setPhase('rising');
-    }
+      // ── PHASE 1: Rising ──
+      if (cardProg < 0.35) {
+        const t = cardProg / 0.35;
 
-    // ── PHASE 2: Gripping (Original) ──
-    else if (cardProg < 0.65) {
-      setPawVisible(true);
-      setPawY(0);
-      setDragY(0);
-      setPhase('gripping');
-    }
+        setPawVisible(true);
+        setPawY(pawStart - t * pawStart);
+        setDragY(0);
+        setPhase('rising');
+      }
 
-    // ── PHASE 3: Dragging (Original) ──
-    else {
-      const t = (cardProg - 0.65) / 0.35;
-      const drag = t * dragDistance;
+      // ── PHASE 2: Gripping ──
+      else if (cardProg < 0.65) {
+        setPawVisible(true);
+        setPawY(0);
+        setDragY(0);
+        setPhase('gripping');
+      }
 
-      setPawVisible(true);
-      setPawY(drag);
-      setDragY(drag);
-      setPhase('dragging');
-    }
+      // ── PHASE 3: Dragging ──
+      else {
+        const t = (cardProg - 0.65) / 0.35;
+        const drag = t * dragDistance;
 
-    // FIX: Only hide the paw after completing the final drag
-    if (cardIndex === total - 1 && progress >= 1) {
-      setPawVisible(false);
-    }
-  };
+        setPawVisible(true);
+        setPawY(drag);
+        setDragY(drag);
+        setPhase('dragging');
+      }
 
-  window.addEventListener('scroll', handleScroll, {
-    passive: true
-  });
+      // Only hide the paw after completing the final drag
+      if (cardIndex === total - 1 && progress >= 1) {
+        setPawVisible(false);
+      }
+    };
 
-  window.addEventListener('resize', handleScroll);
+    // capture: true so we still hear scrolling if the page scrolls inside
+    // an element (e.g. body/#root) instead of the window
+    window.addEventListener('scroll', handleScroll, { passive: true, capture: true });
+    window.addEventListener('resize', handleScroll);
+    window.addEventListener('orientationchange', handleScroll);
 
-  handleScroll();
+    handleScroll();
 
-  return () => {
-    window.removeEventListener('scroll', handleScroll);
-    window.removeEventListener('resize', handleScroll);
-  };
-}, []);
+    return () => {
+      window.removeEventListener('scroll', handleScroll, { capture: true });
+      window.removeEventListener('resize', handleScroll);
+      window.removeEventListener('orientationchange', handleScroll);
+    };
+  }, []);
 
   const visibleCards = projects
     .slice(topIndex)
     .slice(0, 3)
+
+  const pinStyle = {
+    sticky: { position: 'sticky', top: 0 },
+    before: { position: 'absolute', top: 0, left: 0, right: 0 },
+    fixed:  { position: 'fixed',    top: 0, left: 0, right: 0 },
+    after:  { position: 'absolute', bottom: 0, left: 0, right: 0 },
+  }[pinMode]
 
   return (
     <section
@@ -419,51 +449,52 @@ const pawRef = useRef(null)
         }
       `}</style>
 
-      {/* Sticky viewport */}
-      <div style={{
-        position: 'sticky',
-        top: 0,
-        height: '100vh',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        overflow: 'hidden',
-        // ✅ Counteract any inherited padding/margin from parent sections
-       padding: '0 0 clamp(48px, 10vh, 100px)',
-boxSizing: 'border-box',
-margin: 0,
-      }}>
+      {/* Pinned viewport */}
+      <div
+        ref={stageRef}
+        style={{
+          ...pinStyle,
+          height: '100vh',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          overflow: 'hidden',
+          padding: '0 0 clamp(48px, 10vh, 100px)',
+          boxSizing: 'border-box',
+          margin: 0,
+        }}
+      >
 
-        {/* Heading — tightened bottom margin */}
+        {/* Heading */}
         <h2 className="font-surgena projects-heading" style={{
           fontSize: 'clamp(26px, 3.5vw, 44px)',
           fontWeight: 600,
           color: '#FFFFFF',
-          margin: '0 0 28px',           // ✅ was 48px, reduced to 28px
+          margin: '0 0 28px',
           textAlign: 'center',
           WebkitFontSmoothing: 'antialiased',
           position: 'relative',
           zIndex: 10,
-          flexShrink: 0,               // ✅ prevent heading from being squished
+          flexShrink: 0,
         }}>
           My Featured Projects
         </h2>
 
         {/* Card stack area */}
-          <div
-            ref={stackRef}
-            className="projects-card-stack"
-            style={{
-              position: 'relative',
-              width: '100%',
-              maxWidth: 560,
-              height: CARD_HEIGHT + 60,
-              padding: '0 24px',
-              boxSizing: 'border-box',
-              flexShrink: 0,
-            }}
-          >
+        <div
+          ref={stackRef}
+          className="projects-card-stack"
+          style={{
+            position: 'relative',
+            width: '100%',
+            maxWidth: 560,
+            height: CARD_HEIGHT + 60,
+            padding: '0 24px',
+            boxSizing: 'border-box',
+            flexShrink: 0,
+          }}
+        >
 
           {[...visibleCards].reverse().map((project, revIdx) => {
             const stackIndex = visibleCards.length - 1 - revIdx
@@ -479,32 +510,31 @@ margin: 0,
             )
           })}
 
-         {/* Cat paw */}
-<div
-  ref={pawRef}
-  className="projects-cat-paw"
-  aria-hidden="true"
-  style={{
-    position: 'absolute',
-    bottom: -20,
-    left: '50%',
-    transform: `translateX(-50%) translateY(${pawY}px)`,
-    width: 110,
-    zIndex: 50,
-    pointerEvents: 'none',
-    filter: 'drop-shadow(0 6px 18px rgba(0,0,0,0.55))',
-
-    visibility: pawVisible ? 'visible' : 'hidden',
-  }}
->
-  <CatPawSVG
-    style={{
-      width: '100%',
-      height: 'auto'
-    }}
-  />
-</div>
-</div>
+          {/* Cat paw */}
+          <div
+            ref={pawRef}
+            className="projects-cat-paw"
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              bottom: -20,
+              left: '50%',
+              transform: `translateX(-50%) translateY(${pawY}px)`,
+              width: 110,
+              zIndex: 50,
+              pointerEvents: 'none',
+              filter: 'drop-shadow(0 6px 18px rgba(0,0,0,0.55))',
+              visibility: pawVisible ? 'visible' : 'hidden',
+            }}
+          >
+            <CatPawSVG
+              style={{
+                width: '100%',
+                height: 'auto'
+              }}
+            />
+          </div>
+        </div>
       </div>
     </section>
   )
