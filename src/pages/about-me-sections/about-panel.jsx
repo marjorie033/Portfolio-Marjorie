@@ -10,10 +10,14 @@ import convention from "../../assets/images/ICpEP-Regional-Convention.jpg";
 import matilos from "../../assets/images/MATILOS.png";
 import coc from "../../assets/images/coc.jpg";
 import akuni from "../../assets/images/akuni-completion.jpg";
-import session1 from "../../assets/images/session1.jpg";
-import session2 from "../../assets/images/session2.jpg";
-import session3 from "../../assets/images/session3.jpg";
-import session4 from "../../assets/images/session4.jpg";
+// import session1 from "../../assets/images/session1.jpg";
+// import session2 from "../../assets/images/session2.jpg";
+// import session3 from "../../assets/images/session3.jpg";
+// import session4 from "../../assets/images/session4.jpg";
+import intropackettracer from "../../assets/images/introduction-to-packet-tracer-cert.png";
+import itsupportcert from "../../assets/images/it-support-cert.png";
+import ossupportcert  from "../../assets/images/os-support-cert.png";
+import exploringIoTcert from "../../assets/images/exploring-IoT-cert.png";
 import tek from "../../assets/images/26.jpg";
 
 // ── Config ────────────────────────────────────────────────────────────────────
@@ -245,16 +249,16 @@ function AllCertificatesPage({ certPaths, onBack, setSelectedCert, isMobile }) {
 // ── Main AboutPanel ───────────────────────────────────────────────────────────
 export default function AboutPanel({ visible, isMobile = false, setSelectedCert, scrollContainer }) {
   const certPaths = [
+    itsupportcert,
+    ossupportcert,
+    exploringIoTcert,
+    intropackettracer,
     devfest,
     hosting,
     convention,
     matilos,
     coc,
     akuni,
-    session1,
-    session2,
-    session3,
-    session4,
     tek,
     ferret,
   ];
